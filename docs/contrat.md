@@ -96,14 +96,8 @@ choix de promotion, construction de ligne et construction du ticket. Leurs docst
 les paramètres, retours et exceptions (`TypeError`, `KeyError`, `ValueError`). Trois fonctions
 construisent le catalogue : `make_product`, `build_catalog` et `replace_catalog`.
 
-<<<<<<< HEAD
-Les 100 cas de `tests/unit/test_checkout.py` ne sont qu’un point de départ sur deux fonctions.
-En J1, tester directement les fonctions, sans serveur, Docker ou cluster. Les tests d’intégration
-de l’API arrivent en J2 : ils appellent route, validation, vrai moteur et sérialisation ensemble.
-=======
 Conservez les tests écrits en J1 et J2. Les nouveaux tests `tests/unit/test_catalog.py` et
 `tests/integration/test_catalog_startup.py` vérifient la construction du catalogue et son
 chargement au démarrage. Ils ne démarrent pas PostgreSQL : la lecture SQL est remplacée dans
 les tests de démarrage. Le fichier `db/init.sql` est lu par un test de cohérence du catalogue ;
 il doit donc être disponible aussi dans l’image Docker qui exécute les tests.
->>>>>>> 026486c (feat(td): provide the PostgreSQL starter for day three)

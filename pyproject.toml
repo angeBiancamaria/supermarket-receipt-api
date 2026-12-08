@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "supermarket-receipt-api"
 version = "0.1.0"
-description = "Supermarket Receipt : API pédagogique de caisse, tests, CI et déploiement local."
+description = "Supermarket Receipt : API pédagogique conteneurisée."
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.115,<1",
