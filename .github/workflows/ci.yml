@@ -109,3 +109,44 @@ jobs:
           test -f rapports/htmlcov/index.html
           find distribution/ -name "*.whl" | grep -q .
           find distribution/ -name "*.tar.gz" | grep -q .
+  image:
+    name: Docker image
+    needs: verify-artifacts
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      IMAGE: ghcr.io/angebiancamaria/supermarket-api
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image de test
+        run: docker build -f Dockerfile.test -t supermarket-api:test .
+
+      - name: Executer les tests Docker
+        run: docker run --rm supermarket-api:test
+
+      - name: Construire l'image applicative
+        run: |
+          docker build \
+            --build-arg APP_VERSION="$GITHUB_SHA" \
+            -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Verifier avec PostgreSQL
+        run: bash scripts/verify-image.sh "$IMAGE:$GITHUB_SHA"
+
+      - name: Connexion a GHCR
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publier l'image
+        if: github.event_name == 'push'
+        run: docker push "$IMAGE:$GITHUB_SHA"
