@@ -161,6 +161,8 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_LOCAL_DEPLOY == 'true'
     runs-on: [self-hosted, docker-td]
 
+
+
     permissions:
       contents: read
 
@@ -198,6 +200,7 @@ jobs:
 
           print(f"Version valide : {version}")
           PY
-
+      - name: Tester le ticket de caisse E2E
+        run: python3 scripts/verify-checkout.py
       - name: Afficher les services
         run: docker compose ps
