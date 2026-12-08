@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -111,6 +114,7 @@ jobs:
           find distribution/ -name "*.tar.gz" | grep -q .
   image:
     name: Docker image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: verify-artifacts
     runs-on: ubuntu-latest
 
@@ -150,3 +154,50 @@ jobs:
       - name: Publier l'image
         if: github.event_name == 'push'
         run: docker push "$IMAGE:$GITHUB_SHA"
+
+  deploy:
+    name: Deploiement local
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_LOCAL_DEPLOY == 'true'
+    runs-on: [self-hosted, docker-td]
+
+    permissions:
+      contents: read
+
+    concurrency:
+      group: supermarket-local-deploy
+      cancel-in-progress: false
+
+    env:
+      APP_IMAGE: ghcr.io/angebiancamaria/supermarket-api:${{ github.sha }}
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Recuperer l'image
+        run: docker compose pull api
+
+      - name: Deployer les services
+        run: docker compose up -d --wait --wait-timeout 120
+
+      - name: Verifier la version
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.request import urlopen
+
+          with urlopen("http://127.0.0.1:8000/version", timeout=5) as response:
+              version = json.load(response)["version"]
+
+          expected = os.environ["GITHUB_SHA"]
+
+          if version != expected:
+              raise SystemExit(f"Version incorrecte : {version}, attendu : {expected}")
+
+          print(f"Version valide : {version}")
+          PY
+
+      - name: Afficher les services
+        run: docker compose ps
