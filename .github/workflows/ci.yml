@@ -199,5 +199,10 @@ jobs:
           print(f"Version valide : {version}")
           PY
 
+      - name: Déployer Blue et Green avec Compose
+        shell: bash
+        working-directory: .
+        run: bash td-blue-green/deploy.sh
+
       - name: Afficher les services
         run: docker compose ps
