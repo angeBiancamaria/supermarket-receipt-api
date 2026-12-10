@@ -13,3 +13,8 @@ coverage.xml
 .env
 .env.*
 .DS_Store
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfplan
